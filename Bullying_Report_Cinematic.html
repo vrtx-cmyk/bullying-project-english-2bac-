@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bullying — Understanding it. Stopping it.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cobalt:#2432F5; --ink:#0A0B2E; --lilac:#E6E5F7; --chalk:#F6F5FF; --gold:#FFC21A;
+  --display:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;
+  --body:"Hanken Grotesk","Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--ink);font-family:var(--body);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+#stage{position:fixed;inset:0;perspective:1600px;background:var(--ink);overflow:hidden}
+.slide{position:absolute;inset:0;display:none;overflow:hidden;background:var(--bg);color:var(--fg);will-change:transform,clip-path}
+.slide::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(55% 55% at 88% 6%,var(--glow),transparent 62%),radial-gradient(45% 45% at 4% 100%,var(--glow2),transparent 65%)}
+.t-cobalt{--bg:var(--cobalt);--fg:var(--chalk);--mut:rgba(246,245,255,.74);--line:rgba(246,245,255,.3);--glow:rgba(255,255,255,.2);--glow2:rgba(10,11,46,.45);--panel:rgba(255,255,255,.1);--acc:var(--gold)}
+.t-lilac{--bg:var(--lilac);--fg:var(--ink);--mut:rgba(10,11,46,.7);--line:rgba(10,11,46,.25);--glow:rgba(36,50,245,.16);--glow2:rgba(255,194,26,.22);--panel:rgba(255,255,255,.62);--acc:var(--cobalt)}
+.t-gold{--bg:var(--gold);--fg:var(--ink);--mut:rgba(10,11,46,.76);--line:rgba(10,11,46,.3);--glow:rgba(255,255,255,.55);--glow2:rgba(36,50,245,.22);--panel:rgba(10,11,46,.08);--acc:var(--ink);--dot:var(--ink)}
+.t-chalk{--bg:var(--chalk);--fg:var(--ink);--mut:rgba(10,11,46,.7);--line:rgba(10,11,46,.2);--glow:rgba(36,50,245,.16);--glow2:rgba(255,194,26,.25);--panel:rgba(36,50,245,.07);--acc:var(--cobalt)}
+.t-ink{--bg:var(--ink);--fg:var(--chalk);--mut:rgba(246,245,255,.68);--line:rgba(246,245,255,.2);--glow:rgba(36,50,245,.55);--glow2:rgba(255,194,26,.14);--panel:rgba(255,255,255,.07);--acc:var(--gold)}
+.inner{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:clamp(18px,3.4vh,40px);
+  padding:clamp(28px,6vh,84px) clamp(22px,6vw,120px) clamp(84px,12vh,130px);overflow-y:auto;overflow-x:hidden;will-change:transform}
+
+/* grain */
+#grain{position:fixed;inset:-50%;z-index:60;pointer-events:none;opacity:.16;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation:grain 1s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
+
+/* type */
+.display{font-family:var(--display);font-weight:800;letter-spacing:-.045em;line-height:.9}
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding:.1em .02em .14em;margin:-.1em -.02em -.14em}
+.c{display:inline-block;will-change:transform;transform-origin:0 100%}
+.tag{display:inline-flex;align-items:center;gap:.65em;align-self:flex-start;padding:.55em 1.1em;border:1.5px solid var(--line);border-radius:99px;font-weight:600;font-size:clamp(.85rem,1.1vw,1.05rem);backdrop-filter:blur(10px);background:rgba(255,255,255,.06)}
+.tag::before{content:"";width:.55em;height:.55em;border-radius:50%;background:var(--dot,var(--gold))}
+.lead{font-size:clamp(1.05rem,1.7vw,1.7rem);line-height:1.45;color:var(--mut);max-width:34ch}
+.sm{font-size:clamp(.95rem,1.15vw,1.15rem);line-height:1.5;color:var(--mut)}
+
+/* S1 */
+#field{position:absolute;inset:0;width:100%;height:100%}
+.s1 .inner{justify-content:space-between;pointer-events:none}
+.s1 .inner>*{pointer-events:auto}
+.s1 h1{font-size:clamp(4.4rem,min(19vw,34vh),22rem);margin-left:-.04em;mix-blend-mode:normal}
+.s1 h2{font-family:var(--display);font-weight:500;letter-spacing:-.03em;line-height:1;font-size:clamp(1.9rem,min(4.6vw,8vh),5rem)}
+.s1 h2.out{-webkit-text-stroke:1.6px var(--fg);color:transparent}
+.s1 .foot{display:flex;gap:clamp(18px,4vw,64px);align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+
+/* S2 */
+.s2 .grid{display:grid;grid-template-columns:1.25fr 1fr;gap:clamp(20px,3vw,56px);align-items:stretch}
+.s2 h2{font-size:clamp(2.8rem,min(7.4vw,12vh),8.5rem)}
+.s2 .def{font-family:var(--display);font-weight:500;letter-spacing:-.02em;line-height:1.18;font-size:clamp(1.3rem,2.3vw,2.6rem);max-width:24ch;margin:clamp(14px,2.4vh,28px) 0}
+.pills{display:flex;gap:12px;flex-wrap:wrap}
+.pill{padding:.8em 1.4em;border-radius:99px;background:var(--ink);color:var(--chalk);font-family:var(--display);font-weight:600;font-size:clamp(1rem,1.5vw,1.45rem);transition:background .4s,color .4s}
+.pill:hover{background:var(--cobalt)}
+.stack{display:grid;grid-template-rows:auto auto;gap:clamp(12px,2vh,24px)}
+.card{position:relative;border-radius:clamp(20px,2.2vw,36px);padding:clamp(20px,2.4vw,40px);overflow:hidden;transform-style:preserve-3d}
+.card::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;
+  background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.28),transparent 60%)}
+.card:hover::after{opacity:1}
+.stat{background:var(--ink);color:var(--chalk)}
+.stat .big{font-family:var(--display);font-weight:800;letter-spacing:-.05em;line-height:.85;font-size:clamp(4.5rem,min(11vw,19vh),13rem);white-space:nowrap}
+.stat .big span:nth-child(1){color:var(--gold)}
+.stat .big em{font-style:normal;font-weight:400;font-size:.5em;letter-spacing:-.02em;margin:0 .08em;opacity:.85}
+.people{display:flex;gap:clamp(10px,1.4vw,22px);margin:clamp(14px,2.4vh,26px) 0}
+.people i{width:clamp(34px,4.2vw,64px);aspect-ratio:1;border-radius:50%;background:rgba(246,245,255,.9)}
+.people i:nth-child(3){background:var(--gold);box-shadow:0 0 40px rgba(255,194,26,.7)}
+.paper{background:rgba(255,255,255,.62);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.8)}
+.paper h3{font-family:var(--display);font-weight:700;font-size:clamp(1.2rem,1.7vw,1.8rem);letter-spacing:-.02em;margin-bottom:.35em}
+
+/* S3 */
+.s3 h2{font-size:clamp(2.6rem,min(6.4vw,11vh),7.5rem)}
+.bento{display:grid;gap:clamp(10px,1.4vw,22px);grid-template-columns:1.25fr 1fr 1fr;grid-template-rows:1fr 1fr;flex:1;min-height:0;max-height:62vh}
+.bento .card{display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.bento h3{font-family:var(--display);font-weight:800;letter-spacing:-.04em;line-height:.95;font-size:clamp(1.9rem,3.6vw,4.4rem)}
+.bento p{font-size:clamp(.95rem,1.2vw,1.2rem);line-height:1.45;max-width:30ch;opacity:.88}
+.bento svg{width:clamp(40px,4.4vw,72px);height:auto;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.b1{grid-row:1/3;background:var(--cobalt);color:var(--chalk)}
+.b2{background:var(--gold);color:var(--ink)}
+.b3{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(14px);color:var(--chalk)}
+.b4{grid-column:2/4;background:var(--chalk);color:var(--ink)}
+.b1 h3{font-size:clamp(2.6rem,6vw,7.5rem)}
+
+/* S4 */
+.s4 .split{display:grid;grid-template-columns:.85fr 1.5fr;gap:clamp(20px,4vw,80px);align-items:center}
+.s4 h2{font-size:clamp(3rem,min(8vw,14vh),9.5rem)}
+.rows{display:flex;flex-direction:column}
+.row{position:relative;display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.1fr);gap:clamp(12px,3vw,48px);align-items:center;padding:clamp(12px,2.2vh,24px) 0;cursor:default}
+.row .line{position:absolute;left:0;right:0;top:0;height:2px;background:var(--line);transform-origin:0 50%}
+.row::after{content:"";position:absolute;inset:0 -20px;background:rgba(255,255,255,.1);transform:scaleX(0);transform-origin:0 50%;transition:transform .6s cubic-bezier(.16,1,.3,1);border-radius:14px;z-index:-1}
+.row:hover::after{transform:scaleX(1)}
+.row h3{display:flex;align-items:center;font-family:var(--display);font-weight:700;letter-spacing:-.03em;line-height:1;font-size:clamp(1.5rem,2.9vw,3.3rem);transition:transform .6s cubic-bezier(.16,1,.3,1)}
+.row h3::before{content:"";flex:none;width:0;height:.5em;border-radius:50%;background:var(--gold);transition:width .6s cubic-bezier(.16,1,.3,1),margin .6s cubic-bezier(.16,1,.3,1)}
+.row:hover h3::before{width:.5em;margin-right:.35em}
+.row p{font-size:clamp(1rem,1.5vw,1.5rem);line-height:1.4;color:var(--mut)}
+.s4 .rows{isolation:isolate}
+
+
+/* ---------- expansion components ---------- */
+.panel{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(14px)}
+.k{display:flex;align-items:center;gap:.55em;font-weight:700;font-size:clamp(.9rem,1.1vw,1.1rem);margin-bottom:.65em}
+.k::before{content:"";width:.6em;height:.6em;border-radius:50%;background:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{padding:.42em .95em;border-radius:99px;border:1.5px solid var(--line);font-weight:600;font-size:clamp(.82rem,1.02vw,1.02rem);transition:background .35s,color .35s,border-color .35s}
+.chips span:hover{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.ticks{list-style:none;display:grid;gap:.5em}
+.ticks li{position:relative;padding-left:1.4em;font-size:clamp(.92rem,1.12vw,1.12rem);line-height:1.4;color:var(--mut)}
+.ticks li::before{content:"";position:absolute;left:0;top:.5em;width:.55em;height:.55em;border-radius:50%;background:var(--acc)}
+.src{font-size:.82rem;opacity:.7}
+.dive{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(20px,4vw,72px);align-items:center}
+.dive h2{font-size:var(--fs);margin:clamp(10px,2vh,22px) 0}
+.dive .lead{max-width:30ch;color:var(--fg);opacity:.9}
+.dr{display:flex;flex-direction:column;gap:clamp(10px,1.6vh,18px)}
+.dr .card{padding:clamp(14px,1.7vw,26px)}
+.dr p{font-size:clamp(.95rem,1.15vw,1.15rem);line-height:1.5;color:var(--mut)}
+.art{position:relative;height:clamp(80px,15vh,160px);width:100%;max-width:420px;margin-top:clamp(8px,2vh,22px)}
+.rings i{position:absolute;left:70px;top:50%;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;border:3px solid var(--acc);opacity:0;animation:ring 2.6s infinite cubic-bezier(.16,1,.3,1);animation-delay:calc(var(--i)*.55s)}
+.rings b{position:absolute;left:70px;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--acc)}
+@keyframes ring{0%{transform:scale(.2);opacity:.95}100%{transform:scale(2.3);opacity:0}}
+.bars{display:flex;align-items:center;gap:6px;height:100%}
+.bars i{flex:1;max-width:14px;height:18%;border-radius:99px;background:var(--acc);animation:bar 1.4s ease-in-out infinite;animation-delay:calc(var(--i)*-.12s)}
+@keyframes bar{50%{height:96%}}
+.net i{position:absolute;width:18px;height:18px;border-radius:50%;background:var(--fg);animation:float 4s ease-in-out infinite;animation-delay:calc(var(--i)*-.7s)}
+.net i.lone{width:24px;height:24px;background:var(--acc);box-shadow:0 0 26px var(--acc)}
+@keyframes float{50%{transform:translateY(-12px)}}
+.msg{position:absolute;left:0;top:calc(var(--i)*42px);height:34px;padding:0 16px;border-radius:12px;display:flex;align-items:center;font-weight:600;font-size:.88rem;background:var(--acc);color:var(--bg);opacity:0;animation:msg 4.2s infinite;animation-delay:calc(var(--i)*.9s)}
+@keyframes msg{0%{opacity:0;transform:translateX(-24px)}10%,72%{opacity:1;transform:none}88%,100%{opacity:0;transform:translateX(16px)}}
+
+.fx{display:grid;grid-template-columns:.9fr 1.5fr;gap:clamp(20px,4vw,72px);align-items:center}
+.fx h2,.imp h2,.by h2,.prev h2{font-size:clamp(2.6rem,min(6.4vw,11vh),7.5rem)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,1.2vw,18px)}
+.tile{padding:clamp(14px,1.6vw,24px)!important}
+.tile h3{font-family:var(--display);font-weight:800;letter-spacing:-.03em;font-size:clamp(1.15rem,1.9vw,2rem);line-height:1;margin-bottom:.45em}
+.tile p{font-size:clamp(.88rem,1.05vw,1.05rem);line-height:1.4;color:var(--mut)}
+.risk{grid-column:1/-1;background:var(--gold)!important;color:var(--ink);border-color:transparent!important}
+.risk p{color:rgba(10,11,46,.82)}
+.meter{height:16px;border-radius:99px;background:var(--panel);border:1px solid var(--line);overflow:hidden;margin-top:clamp(14px,3vh,30px)}
+.meter i{display:block;height:100%;transform-origin:0 50%;background:linear-gradient(90deg,#FFC21A,#ff7a3d 55%,#ff3d6e)}
+.mlab{display:flex;justify-content:space-between;margin-top:.6em;font-size:.88rem;font-weight:600;color:var(--mut)}
+
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,1.4vw,22px)}
+.cols .card h3{font-family:var(--display);font-weight:800;letter-spacing:-.04em;line-height:.95;font-size:clamp(1.6rem,2.8vw,3.2rem);margin-bottom:.6em}
+.statrow{display:flex;gap:clamp(20px,5vw,90px);flex-wrap:wrap;align-items:flex-end}
+.bigstat{font-family:var(--display);font-weight:800;letter-spacing:-.05em;line-height:.85;font-size:clamp(3.6rem,min(9vw,16vh),10rem)}
+.bigstat+p{max-width:26ch;margin-top:.5em}
+
+.by{display:grid;grid-template-columns:.95fr 1.3fr;gap:clamp(20px,4vw,72px);align-items:center}
+.ringbox{position:relative;width:min(100%,clamp(220px,34vh,360px));aspect-ratio:1;margin:clamp(10px,2vh,24px) 0}
+.ringbox svg{width:100%;height:100%;transform:rotate(-90deg);fill:none;stroke-linecap:round}
+.ringbox .tr{stroke:var(--line);stroke-width:10}.ringbox .fg{stroke:var(--gold);stroke-width:10;filter:drop-shadow(0 0 14px rgba(255,194,26,.6))}
+.ringbox div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ringbox strong{font-family:var(--display);font-weight:800;letter-spacing:-.05em;font-size:clamp(3.4rem,8vw,7.5rem);line-height:.9}
+.ringbox span{font-weight:600;font-size:.95rem;color:var(--mut)}
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,1.2vw,18px)}
+.roles .card h3{font-family:var(--display);font-weight:800;letter-spacing:-.04em;font-size:clamp(1.4rem,2.2vw,2.6rem);line-height:1;margin-bottom:.5em}
+.roles .card p{font-size:clamp(.9rem,1.1vw,1.1rem);line-height:1.45;color:var(--mut)}
+.roles .good{background:var(--gold)!important;color:var(--ink)}.roles .good p{color:rgba(10,11,46,.82)}
+.freeze{margin-top:clamp(12px,2vh,22px)}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{padding:.65em 1.4em;border-radius:99px;border:1.5px solid var(--line);font-family:var(--display);font-weight:700;font-size:clamp(1rem,1.4vw,1.35rem);transition:background .35s,color .35s,border-color .35s}
+.tab:hover{border-color:var(--ink)}
+.tab[aria-selected=true]{background:var(--ink);color:var(--chalk);border-color:var(--ink)}
+.pane{display:none;grid-template-columns:repeat(2,1fr);gap:clamp(10px,1.3vw,20px)}
+.pane.on{display:grid}
+.pane .card{padding:clamp(16px,2vw,32px)}
+.pane h3{font-family:var(--display);font-weight:800;letter-spacing:-.035em;line-height:1;font-size:clamp(1.3rem,2.1vw,2.4rem);margin-bottom:.5em}
+.pane p{font-size:clamp(.92rem,1.15vw,1.15rem);line-height:1.45;color:var(--mut)}
+
+.end{display:grid;grid-template-columns:1.2fr .8fr;gap:clamp(20px,4vw,72px);align-items:center}
+.end h2{font-size:clamp(3rem,min(8.4vw,15vh),10rem)}
+.help{background:var(--gold)!important;color:var(--ink);border-color:transparent!important}
+.help h3{font-family:var(--display);font-weight:800;letter-spacing:-.03em;font-size:clamp(1.3rem,1.9vw,2.1rem);margin-bottom:.4em}
+.help p{color:rgba(10,11,46,.85)!important;max-width:52ch}
+#join{width:100%;max-width:520px;margin:0 auto;display:block;overflow:visible}
+#join .rd{fill:var(--chalk)}#join .ln{stroke:rgba(246,245,255,.28);stroke-width:2}
+#join #gold{fill:var(--gold);filter:drop-shadow(0 0 18px rgba(255,194,26,.9))}
+#join #halo{fill:none;stroke:var(--gold);stroke-width:3;opacity:0}
+
+/* UI chrome */
+#ui{position:fixed;inset:0;z-index:50;pointer-events:none;color:var(--uifg,#fff);transition:color .8s}
+#bar{position:absolute;top:0;left:0;height:4px;width:100%;background:var(--gold);transform-origin:0 50%;transform:scaleX(.25)}
+.ui-foot{position:absolute;left:clamp(22px,6vw,120px);right:clamp(22px,6vw,120px);bottom:clamp(18px,3.4vh,40px);display:flex;align-items:center;justify-content:space-between;gap:16px;font-weight:600;font-size:clamp(.85rem,1.05vw,1rem)}
+.ui-foot>*{pointer-events:auto}
+.count{font-family:var(--display);font-weight:700;letter-spacing:.02em;display:inline-block;overflow:hidden;height:1.3em;line-height:1.3}
+.ctrls{display:flex;gap:10px;align-items:center}
+.btn{width:52px;height:52px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;backdrop-filter:blur(8px);transition:background .3s,color .3s}
+.btn:hover{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.btn.txt{width:auto;padding:0 18px;font-weight:600;font-size:.9rem;border-radius:99px;height:44px}
+#dots{position:absolute;right:clamp(10px,1.8vw,30px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:clamp(8px,1.8vh,14px);pointer-events:auto}
+#dots button{position:relative;width:14px;height:14px;border-radius:50%;border:1.5px solid currentColor;transition:transform .4s,background .4s}
+#dots button.on{background:var(--gold);border-color:var(--gold);transform:scale(1.35)}
+#dots button span{position:absolute;right:26px;top:50%;transform:translate(8px,-50%);white-space:nowrap;font-size:.8rem;font-weight:600;opacity:0;transition:.3s;padding:.3em .7em;border-radius:99px;background:var(--ink);color:var(--chalk)}
+#dots button:hover span,#dots button:focus-visible span{opacity:1;transform:translate(0,-50%)}
+#hint{position:absolute;left:50%;bottom:clamp(76px,11vh,120px);transform:translateX(-50%);font-size:.85rem;font-weight:600;padding:.6em 1.2em;border-radius:99px;background:rgba(10,11,46,.55);color:var(--chalk);backdrop-filter:blur(12px);white-space:nowrap}
+#notes{position:absolute;left:clamp(22px,6vw,120px);right:clamp(22px,6vw,120px);bottom:clamp(76px,11vh,110px);max-width:760px;padding:22px 26px;border-radius:24px;background:rgba(10,11,46,.78);color:var(--chalk);backdrop-filter:blur(22px) saturate(1.4);border:1px solid rgba(255,255,255,.18);font-size:1rem;line-height:1.55;opacity:0;transform:translateY(20px);pointer-events:none}
+#notes b{display:block;color:var(--gold);margin-bottom:6px;font-family:var(--display)}
+
+@media (max-width:860px){
+  .s2 .grid,.s4 .split,.dive,.fx,.by,.end{grid-template-columns:1fr}
+  .dive h2{font-size:var(--fsm)}
+  .tiles,.cols,.roles,.pane{grid-template-columns:1fr}
+  .tiles .risk{grid-column:auto}
+  .bento{grid-template-columns:1fr 1fr;grid-template-rows:auto;max-height:none}
+  .b1{grid-row:auto;grid-column:1/3}.b4{grid-column:1/3}
+  .row{grid-template-columns:1fr;gap:4px}
+  #dots{display:none}
+  .s1 .inner{justify-content:flex-end}
+}
+@media (prefers-reduced-motion:reduce){#grain{animation:none}}
+</style>
+</head>
+<body>
+
+<main id="stage">
+  <!-- 1 -->
+  <section class="slide s1 t-cobalt" data-label="Bullying" data-notes="Hello everyone. Today I will talk about bullying: what it is, why it happens, what it does to people, and what we can do about it. The presentation follows four parts: introduction, development, conclusion and recommendations. Notice the dots on the right. Most of them are together, and one is alone. That is what bullying often looks like.">
+    <canvas id="field" aria-hidden="true"></canvas>
+    <div class="inner">
+      <span class="tag" data-in>School report</span>
+      <div>
+        <h1 class="display" data-split>Bullying</h1>
+        <h2 data-split>Understanding it.</h2>
+        <h2 class="out" data-split>Stopping it.</h2>
+      </div>
+      <div class="foot">
+        <p class="lead" data-in>Types, causes, effects and what we can do about it.</p>
+        <p class="sm" data-in>Presented by [Your name] · [Class / Subject]</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="slide s2 t-lilac" data-label="Defining bullying" data-notes="Bullying is not a one-time fight. It is behaviour that is repeated, done on purpose, and based on an imbalance of power: someone stronger, more popular or in a bigger group targets someone who cannot easily stop it. According to UNESCO, around one in three students worldwide have been bullied at school in the past month, so this is a problem that most of us have seen or lived. In this report I will cover the types, the causes, the effects, the role of bystanders, and finally my recommendations.">
+    <div class="inner">
+      <div class="grid">
+        <div>
+          <span class="tag" data-in>Introduction</span>
+          <h2 class="display" data-split style="margin-top:clamp(12px,2vh,24px)">Defining bullying</h2>
+          <p class="def" data-in>Bullying is repeated, intentional behaviour that hurts someone who cannot easily defend themselves.</p>
+          <div class="pills">
+            <span class="pill" data-in data-magnet>Repeated</span>
+            <span class="pill" data-in data-magnet>Intentional</span>
+            <span class="pill" data-in data-magnet>Power imbalance</span>
+          </div>
+        </div>
+        <div class="stack">
+          <div class="card stat" data-in data-tilt>
+            <div class="big" aria-label="1 in 3"><span data-count="1">0</span><em>in</em><span data-count="3">0</span></div>
+            <div class="people" aria-hidden="true"><i data-pop></i><i data-pop></i><i data-pop></i></div>
+            <p class="sm" style="color:rgba(246,245,255,.82)">students worldwide have been bullied at school in the past month.</p>
+            <p class="sm" style="margin-top:.7em;opacity:.7">Source: UNESCO, 2019</p>
+          </div>
+          <div class="card paper" data-in data-tilt>
+            <h3>In this report</h3>
+            <p class="sm">Types, causes, effects, the role of bystanders and recommendations.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="slide s3 t-ink" data-label="Four types of bullying" data-notes="Bullying takes four main forms. Physical bullying is the most visible: hitting, pushing, or breaking someone’s things. Verbal bullying uses words: insults, threats and mocking. Social bullying attacks relationships by spreading rumours or leaving someone out on purpose. Online bullying, or cyberbullying, happens through messages, fake profiles and shared photos, and it can follow the victim home because it never switches off.">
+    <div class="inner">
+      <div>
+        <span class="tag" data-in>Development</span>
+        <h2 class="display" data-split style="margin-top:clamp(12px,2vh,24px)">Four types of bullying</h2>
+      </div>
+      <div class="bento">
+        <article class="card b1" data-in data-tilt>
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6v8M24 34v8M6 24h8M34 24h8M11 11l6 6M31 31l6 6M37 11l-6 6M17 31l-6 6"/><circle cx="24" cy="24" r="4"/></svg>
+          <div><h3>Physical</h3><p style="margin-top:.7em">Hitting, pushing or damaging someone’s belongings.</p></div>
+        </article>
+        <article class="card b2" data-in data-tilt>
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 10h36v22H20l-9 8v-8H6z"/><path d="M14 18l5 5-5 5M24 26h10" /></svg>
+          <div><h3>Verbal</h3><p style="margin-top:.6em">Name-calling, insults, threats and mocking.</p></div>
+        </article>
+        <article class="card b3" data-in data-tilt>
+          <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="14" cy="16" r="5"/><circle cx="30" cy="12" r="5"/><circle cx="24" cy="30" r="5"/><circle cx="40" cy="38" r="4" stroke-dasharray="3 5"/><path d="M18 18l8-4M16 20l6 6M28 17l-3 9"/></svg>
+          <div><h3>Social</h3><p style="margin-top:.6em">Spreading rumours, excluding someone, damaging reputations.</p></div>
+        </article>
+        <article class="card b4" data-in data-tilt>
+          <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="14" y="4" width="20" height="40" rx="4"/><path d="M21 38h6M20 14h8M20 20h5"/></svg>
+          <div><h3>Online</h3><p style="margin-top:.6em;max-width:44ch">Hurtful messages, fake profiles and shared photos on social media.</p></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="slide dive-s t-cobalt" data-label="Physical bullying" data-notes="Let us look at each type in more detail, starting with physical bullying. It is the most visible form: hitting, kicking, tripping, pushing, and taking or breaking someone’s belongings. The injury is only part of the harm. Fear of the next time changes where a person walks, sits and eats. UNESCO finds that boys and girls are equally affected by bullying overall, but boys are more likely to suffer physical violence. Warning signs include unexplained injuries, damaged clothes or belongings, and avoiding certain places.">
+    <div class="inner"><div class="dive">
+      <div>
+        <span class="tag" data-in>Development · Type 1</span>
+        <h2 class="display" data-split style="--fs:min(10.6vw,21vh);--fsm:17vw">Physical</h2>
+        <p class="lead" data-in>The most visible form, and often the easiest for adults to spot.</p>
+        <div class="art" data-in aria-hidden="true"><div class="rings"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><b></b></div></div>
+      </div>
+      <div class="dr">
+        <div class="card panel" data-in data-tilt><div class="k">What it looks like</div><div class="chips"><span>Hitting</span><span>Kicking</span><span>Tripping</span><span>Pushing</span><span>Taking or breaking belongings</span><span>Blocking the way</span></div></div>
+        <div class="card panel" data-in data-tilt><div class="k">Why it hurts</div><p>Bruises fade faster than fear does. Knowing it could happen again changes where a person walks, sits and eats. UNESCO finds boys are more likely to suffer physical violence.</p></div>
+        <div class="card panel" data-in data-tilt><div class="k">Warning signs</div><ul class="ticks"><li>Unexplained bruises or injuries</li><li>Torn clothes, broken or “lost” belongings</li><li>Avoiding certain corridors, places or the bus</li></ul></div>
+      </div>
+    </div></div>
+  </section>
+  <section class="slide dive-s t-gold" data-label="Verbal bullying" data-notes="Verbal bullying uses words as the weapon: name-calling, insults, threats and mocking. It leaves no marks, so it is easy to dismiss as just a joke. But words repeated again and again start to sound true, and over time the insult becomes the voice a person hears in their own head. Watch for a sudden drop in confidence, a student who stops speaking in class, or someone who avoids particular classmates.">
+    <div class="inner"><div class="dive">
+      <div>
+        <span class="tag" data-in>Development · Type 2</span>
+        <h2 class="display" data-split style="--fs:min(11vw,21vh);--fsm:19vw">Verbal</h2>
+        <p class="lead" data-in>No marks, no evidence, and often brushed off as “just a joke.”</p>
+        <div class="art" data-in aria-hidden="true"><div class="bars"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i><i style="--i:12"></i><i style="--i:13"></i><i style="--i:14"></i><i style="--i:15"></i><i style="--i:16"></i><i style="--i:17"></i><i style="--i:18"></i><i style="--i:19"></i><i style="--i:20"></i><i style="--i:21"></i></div></div>
+      </div>
+      <div class="dr">
+        <div class="card panel" data-in data-tilt><div class="k">What it looks like</div><div class="chips"><span>Name-calling</span><span>Insults</span><span>Threats</span><span>Mocking</span><span>Cruel “jokes”</span></div></div>
+        <div class="card panel" data-in data-tilt><div class="k">Why it hurts</div><p>Words repeated often enough start to sound like the truth. Over time the insult becomes the voice a person hears in their own head.</p></div>
+        <div class="card panel" data-in data-tilt><div class="k">Warning signs</div><ul class="ticks"><li>A sudden drop in confidence</li><li>Stops speaking up in class</li><li>Flinches at, or avoids, certain classmates</li></ul></div>
+      </div>
+    </div></div>
+  </section>
+  <section class="slide dive-s t-ink" data-label="Social bullying" data-notes="Social bullying, sometimes called relational bullying, attacks belonging. It includes spreading rumours, leaving someone out on purpose, turning friends against them and public humiliation. It is quiet and hard to prove, which is why adults often miss it. Humans need to belong, and being shut out tells a person that they do not matter. Look for a student who suddenly has no one to sit with, avoids lunch and group work, or keeps talking about being left out.">
+    <div class="inner"><div class="dive">
+      <div>
+        <span class="tag" data-in>Development · Type 3</span>
+        <h2 class="display" data-split style="--fs:min(11.4vw,21vh);--fsm:20vw">Social</h2>
+        <p class="lead" data-in>An attack on belonging: quiet, hard to prove and easy to miss.</p>
+        <div class="art" data-in aria-hidden="true"><div class="net"><i style="--i:0;left:8%;top:20%"></i><i style="--i:1;left:20%;top:55%"></i><i style="--i:2;left:34%;top:15%"></i><i style="--i:3;left:46%;top:60%"></i><i style="--i:4;left:58%;top:28%"></i><i style="--i:5;left:30%;top:80%"></i><i class="lone" style="--i:3;left:88%;top:62%"></i></div></div>
+      </div>
+      <div class="dr">
+        <div class="card panel" data-in data-tilt><div class="k">What it looks like</div><div class="chips"><span>Spreading rumours</span><span>Leaving someone out on purpose</span><span>Turning friends against them</span><span>Public humiliation</span><span>Damaging reputations</span></div></div>
+        <div class="card panel" data-in data-tilt><div class="k">Why it hurts</div><p>People need to belong. Being shut out of the group tells someone they do not matter, and it often happens in whispers adults never hear.</p></div>
+        <div class="card panel" data-in data-tilt><div class="k">Warning signs</div><ul class="ticks"><li>Suddenly has no one to sit with</li><li>Avoids lunch, breaks and group work</li><li>Keeps mentioning plans they were left out of</li></ul></div>
+      </div>
+    </div></div>
+  </section>
+  <section class="slide dive-s t-chalk" data-label="Cyberbullying" data-notes="Cyberbullying happens through messages, fake profiles, shared photos, group chats and even game chat. What makes it different is that it never switches off: it follows the victim home, the audience can be huge, and the messages can be permanent. Research links it to higher levels of depression and emotional distress. UNESCO also notes that the types overlap: people bullied online are often bullied in person too. Warning signs include being upset after using a phone, hiding screens, or suddenly quitting accounts.">
+    <div class="inner"><div class="dive">
+      <div>
+        <span class="tag" data-in>Development · Type 4</span>
+        <h2 class="display" data-split style="--fs:min(6.5vw,13vh);--fsm:11.4vw">Cyberbullying</h2>
+        <p class="lead" data-in>Bullying that never switches off, and follows the victim home.</p>
+        <div class="art" data-in aria-hidden="true"><div><div class="msg" style="--i:0">New message</div><div class="msg" style="--i:1">You were tagged in a post</div><div class="msg" style="--i:2">12 new comments</div></div></div>
+      </div>
+      <div class="dr">
+        <div class="card panel" data-in data-tilt><div class="k">What it looks like</div><div class="chips"><span>Hurtful messages</span><span>Fake profiles</span><span>Shared photos</span><span>Group-chat pile-ons</span><span>Abuse in game chat</span></div></div>
+        <div class="card panel" data-in data-tilt><div class="k">Why it hurts</div><p>It can happen at any hour, the audience can be huge and the messages can be permanent. It often overlaps with bullying in person, and research links it to higher levels of depression and distress.</p></div>
+        <div class="card panel" data-in data-tilt><div class="k">Warning signs</div><ul class="ticks"><li>Upset after using a phone or device</li><li>Hides screens or suddenly quits accounts</li><li>Sleep changes or avoiding school after online incidents</li></ul></div>
+      </div>
+    </div></div>
+  </section>
+  <!-- 4 -->
+  <section class="slide s4 t-cobalt" data-label="Why it happens" data-notes="There is no single cause. Some bullies want power and use others to feel important. Some do not understand or care how the other person feels. Others join in because of peer pressure, afraid that they will be the next target. Aggression can also be learned at home. And online, hiding behind a screen makes people say things they would never say face to face.">
+    <div class="inner">
+      <div class="split">
+        <div>
+          <span class="tag" data-in>Development</span>
+          <h2 class="display" data-split style="margin-top:clamp(12px,2vh,24px)">Why it happens</h2>
+        </div>
+        <div class="rows">
+          <div class="row" data-in><i class="line" data-line></i><h3>Need for power</h3><p>Controlling others to feel strong or important.</p></div>
+          <div class="row" data-in><i class="line" data-line></i><h3>Lack of empathy</h3><p>Not understanding how the other person feels.</p></div>
+          <div class="row" data-in><i class="line" data-line></i><h3>Peer pressure</h3><p>Joining in to fit the group or avoid being targeted.</p></div>
+          <div class="row" data-in><i class="line" data-line></i><h3>Home environment</h3><p>Aggression learned from harsh treatment at home.</p></div>
+          <div class="row" data-in><i class="line" data-line></i><h3>Online anonymity</h3><p>Screens make hurtful words easier to say.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide fx-s t-ink" data-label="Psychological effects" data-notes="Now the psychological effects. Research shows that children who are bullied over time are more likely to experience anxiety, depression and low self-esteem. They also feel lonelier and want to avoid school. Stress shows up in the body too, as poor sleep, stomachaches and headaches. Some targets become angry and aggressive. The effects build up: the longer bullying lasts and the more forms it takes, the deeper the harm goes. Bullying is also a risk factor for self-harm and suicidal thoughts. It is never the victim’s fault, and support works.">
+    <div class="inner"><div class="fx">
+      <div>
+        <span class="tag" data-in>Development</span>
+        <h2 class="display" data-split style="margin-top:clamp(12px,2vh,24px)">What it does to the mind</h2>
+        <p class="lead" data-in style="margin-top:clamp(12px,2vh,22px)">The longer it lasts, and the more forms it takes, the deeper it goes.</p>
+        <div data-in><div class="meter"><i data-fill="1"></i></div><div class="mlab"><span>One incident</span><span>Months or years</span></div></div>
+      </div>
+      <div class="tiles">
+        <div class="card panel tile" data-in data-tilt><h3>Anxiety</h3><p>Constant worry about when it will happen next.</p></div>
+        <div class="card panel tile" data-in data-tilt><h3>Depression</h3><p>Low mood, hopelessness and losing interest in things once enjoyed.</p></div>
+        <div class="card panel tile" data-in data-tilt><h3>Low self-esteem</h3><p>Starting to believe the cruel things that are said.</p></div>
+        <div class="card panel tile" data-in data-tilt><h3>Loneliness</h3><p>Feeling isolated and wanting to avoid school.</p></div>
+        <div class="card panel tile" data-in data-tilt><h3>Body and sleep</h3><p>Trouble sleeping, stomachaches and headaches from ongoing stress.</p></div>
+        <div class="card panel tile" data-in data-tilt><h3>Anger</h3><p>Some targets lash out, and aggression can follow.</p></div>
+        <div class="card panel tile risk" data-in data-tilt><h3>Self-harm and suicidal thoughts</h3><p>Bullying is a risk factor for both. It is never the victim’s fault, and support works.</p></div>
+      </div>
+    </div></div>
+  </section>
+  <section class="slide imp-s t-lilac" data-label="Real-world impact" data-notes="The impact reaches far beyond the moment of bullying. At school, students who are bullied tend to have lower grades and are more likely to miss, skip or drop out. In life, the effects can last into adulthood: anxiety, depression and difficulty with friendships and relationships. And it affects everyone involved. Young people who bully face higher risks of substance misuse and violence later on, witnesses feel unsafe and helpless, and those who are both bullied and bully others suffer the most serious consequences. UNESCO’s data covers 144 countries and territories, so this is truly global, yet only about 16 percent of countries have a comprehensive legal framework to address it.">
+    <div class="inner"><div class="imp" style="display:flex;flex-direction:column;gap:clamp(14px,2.6vh,30px)">
+      <div><span class="tag" data-in>Development</span>
+      <h2 class="display" data-split style="margin-top:clamp(12px,2vh,24px)">Real-world impact</h2></div>
+      <div class="cols">
+        <div class="card panel" data-in data-tilt><h3>At school</h3><ul class="ticks"><li>Lower grades and test scores</li><li>Missing, skipping or dropping out</li><li>Feeling unsafe in class and corridors</li></ul></div>
+        <div class="card panel" data-in data-tilt><h3>In life</h3><ul class="ticks"><li>Anxiety and depression that can last into adulthood</li><li>Struggles with friendships and relationships later on</li><li>Higher risk of substance use</li></ul></div>
+        <div class="card panel" data-in data-tilt><h3>For everyone involved</h3><ul class="ticks"><li>Those who bully face higher risks of substance misuse and violence</li><li>Witnesses feel unsafe, anxious, helpless or guilty</li><li>Those who are bullied and bully others suffer most</li></ul></div>
+      </div>
+      <div class="statrow" data-in>
+        <div><div class="bigstat" data-count="144">0</div><p class="sm">countries and territories covered by UNESCO’s data. It is a global problem.</p></div>
+        <div><div class="bigstat" data-count="16" data-suffix="%">0</div><p class="sm">of countries have a comprehensive legal framework against school violence and bullying.</p></div>
+        <p class="src" style="align-self:flex-end">Sources: UNESCO; StopBullying.gov</p>
+      </div>
+    </div></div>
+  </section>
+  <section class="slide by-s t-cobalt" data-label="The role of bystanders" data-notes="Bystanders are present around 80 percent of the time when bullying happens. That gives them real power. When a peer steps in, bullying stops within ten seconds in 57 percent of cases. There are three common roles: defenders who step in, joiners who laugh, share or join in, and onlookers who watch and stay silent. People freeze for understandable reasons: they fear becoming the next target, they are unsure what to do, or they believe adults will not act. But defending someone matters: students who are supported by their peers are less anxious and depressed.">
+    <div class="inner"><div class="by">
+      <div>
+        <span class="tag" data-in>Development</span>
+        <h2 class="display" data-split style="margin-top:clamp(12px,2vh,24px)">The power of the bystander</h2>
+        <div class="ringbox" data-in>
+          <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="tr" cx="100" cy="100" r="90"/><circle class="fg" cx="100" cy="100" r="90" pathLength="100" stroke-dasharray="100" stroke-dashoffset="43" data-ring="57"/></svg>
+          <div><strong><span data-count="57" data-suffix="%">0</span></strong><span>of bullying stops within 10 seconds<br>when a peer steps in</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="roles">
+          <div class="card panel good" data-in data-tilt><h3>Defenders</h3><p>Step in, support the person targeted or get an adult.</p></div>
+          <div class="card panel" data-in data-tilt><h3>Joiners</h3><p>Laugh, share or join in, which feeds the bullying.</p></div>
+          <div class="card panel" data-in data-tilt><h3>Onlookers</h3><p>Watch and stay silent. Silence can look like approval.</p></div>
+        </div>
+        <div class="card panel freeze" data-in data-tilt><div class="k">Why people freeze</div><div class="chips"><span>Fear of being next</span><span>Not sure what to do</span><span>Doubt adults will act</span></div>
+          <p class="sm" style="margin-top:.9em">Bystanders are present about 80% of the time, and students who are defended feel less anxious and depressed. <span class="src">Source: StopBullying.gov</span></p></div>
+      </div>
+    </div></div>
+  </section>
+  <section class="slide prev-s t-chalk" data-label="Prevention strategies" data-notes="Prevention works best when everyone plays a part. Students can stand beside someone who is alone, speak up safely, and refuse to laugh at or share cruelty. Schools need clear rules, safe and trusted reporting systems, programmes backed by evidence, and trained staff; these are the measures UNESCO recommends. Families can talk often, know the warning signs, model respect and work with the school. And online, the steps are simple: do not reply, save the evidence, block and report, and pause before posting.">
+    <div class="inner"><div class="prev" style="display:flex;flex-direction:column;gap:clamp(14px,2.6vh,28px)">
+      <div><span class="tag" data-in>Recommendations</span>
+      <h2 class="display" data-split style="margin-top:clamp(12px,2vh,24px)">Practical prevention strategies</h2></div>
+      <div class="tabs" role="tablist" data-in>
+        <button class="tab" role="tab" aria-selected="true" data-tab="0" data-magnet>Students</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="1" data-magnet>Schools</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="2" data-magnet>Families</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="3" data-magnet>Online</button>
+      </div>
+      <div class="panes" data-in><div class="pane on"><div class="card panel" data-tilt><h3>Stand beside, not by</h3><p>Sit or walk with someone being targeted. It tells them they are not alone.</p></div><div class="card panel" data-tilt><h3>Speak up safely</h3><p>A calm “stop” or “that’s not funny” can end it. If it feels unsafe, get an adult.</p></div><div class="card panel" data-tilt><h3>Don’t feed it</h3><p>No laughing, no sharing, no liking the cruel post.</p></div><div class="card panel" data-tilt><h3>Include the one who is alone</h3><p>Invite them in. Being included makes a real difference.</p></div></div><div class="pane"><div class="card panel" data-tilt><h3>Clear rules, applied fairly</h3><p>Everyone knows what bullying is and what happens next.</p></div><div class="card panel" data-tilt><h3>Safe, trusted reporting</h3><p>Ways to report that students trust, with monitoring that follows up.</p></div><div class="card panel" data-tilt><h3>Evidence-based programmes</h3><p>Approaches tested by research, in a safe and positive school climate.</p></div><div class="card panel" data-tilt><h3>Trained, present staff</h3><p>Teachers who can spot it, step in and support everyone involved.</p></div></div><div class="pane"><div class="card panel" data-tilt><h3>Talk often</h3><p>Ask open questions about school and friends. Listen before fixing.</p></div><div class="card panel" data-tilt><h3>Know the signs</h3><p>Withdrawal, lost belongings, sleep changes, avoiding school.</p></div><div class="card panel" data-tilt><h3>Model respect</h3><p>Children copy how adults treat others, including online.</p></div><div class="card panel" data-tilt><h3>Work with the school</h3><p>Raise concerns early and follow up together.</p></div></div><div class="pane"><div class="card panel" data-tilt><h3>Don’t reply</h3><p>Responding often fuels it. Stay calm and step away.</p></div><div class="card panel" data-tilt><h3>Save the evidence</h3><p>Screenshot messages, usernames and dates.</p></div><div class="card panel" data-tilt><h3>Block and report</h3><p>Use platform tools and tell the school or a trusted adult.</p></div><div class="card panel" data-tilt><h3>Pause before posting</h3><p>Would you say it face to face? Think of who will read it.</p></div></div>
+      </div>
+      <p class="src">School measures follow UNESCO’s recommendations.</p>
+    </div></div>
+  </section>
+  <section class="slide end-s t-ink" data-hook="join" data-label="Conclusion" data-notes="To conclude: bullying is repeated, intentional and built on an imbalance of power. It takes four forms, physical, verbal, social and online, that often overlap. It harms the mind and the body, and its effects reach the person targeted, the people who bully and everyone who watches. But it is not inevitable. My recommendations are simple: notice it, speak up safely, and include the person who is alone. If you are being bullied, it is not your fault. Tell a trusted adult, keep evidence, and if you ever feel unsafe or hopeless, contact local emergency services or a crisis line straight away. Remember the dots at the start: the one on its own does not have to stay alone. Thank you. I am happy to take questions.">
+    <div class="inner"><div class="end">
+      <div style="display:flex;flex-direction:column;gap:clamp(14px,2.6vh,28px)">
+        <span class="tag" data-in>Conclusion</span>
+        <h2 class="display" data-split>Notice. Speak up. Include.</h2>
+        <p class="lead" data-in style="max-width:46ch">Bullying is repeated, intentional and built on power. It takes four overlapping forms, harms the mind and body, and reaches everyone who is involved or watching. It is not inevitable.</p>
+        <div class="card panel help" data-in data-tilt><h3>If it’s happening to you</h3><p>It is not your fault. Tell a trusted adult, keep evidence, and if you ever feel unsafe or hopeless, contact local emergency services or a crisis line right away.</p></div>
+      </div>
+      <div data-in>
+        <svg id="join" viewBox="0 0 400 400" role="img" aria-label="A group of dots opens to welcome the one that was alone">
+          <g class="gl" id="gl0"><line class="ln" x1="285" y1="285" x2="200" y2="320"/><line class="ln" x1="200" y1="320" x2="115" y2="285"/><line class="ln" x1="115" y1="285" x2="80" y2="200"/><line class="ln" x1="80" y1="200" x2="115" y2="115"/><line class="ln" x1="115" y1="115" x2="200" y2="80"/><line class="ln" x1="200" y1="80" x2="285" y2="115"/></g>
+          <g id="gl1"><line class="ln" x1="285" y1="115" x2="320" y2="200"/><line class="ln" x1="320" y1="200" x2="285" y2="285"/></g>
+          <circle class="rd" cx="285" cy="285" r="16"/><circle class="rd" cx="200" cy="320" r="16"/><circle class="rd" cx="115" cy="285" r="16"/><circle class="rd" cx="80" cy="200" r="16"/><circle class="rd" cx="115" cy="115" r="16"/><circle class="rd" cx="200" cy="80" r="16"/><circle class="rd" cx="285" cy="115" r="16"/>
+          <circle id="halo" cx="320" cy="200" r="20"/><circle id="gold" cx="320" cy="200" r="20"/>
+        </svg>
+        <p class="sm" style="text-align:center;margin-top:1em">Thank you. Questions?</p>
+      </div>
+    </div></div>
+  </section>
+</main>
+
+<div id="grain" aria-hidden="true"></div>
+
+<div id="ui">
+  <div id="bar"></div>
+  <nav id="dots" aria-label="Slides"></nav>
+  <div id="hint">Scroll, swipe or use ← → keys</div>
+  <aside id="notes" aria-live="polite"><b>Speaker notes</b><span id="notesText"></span></aside>
+  <div class="ui-foot">
+    <span>Bullying report</span>
+    <div class="ctrls">
+      <button class="btn txt" id="notesBtn" aria-pressed="false">Notes</button>
+      <span class="count" id="count">01 / 13</span>
+      <button class="btn" id="prev" data-magnet aria-label="Previous slide"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="btn" id="next" data-magnet aria-label="Next slide"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+(function(){
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const slides=$$('.slide'), N=slides.length, pad=n=>String(n).padStart(2,'0');
+const themeFg={'t-cobalt':'#F6F5FF','t-lilac':'#0A0B2E','t-ink':'#F6F5FF','t-gold':'#0A0B2E','t-chalk':'#0A0B2E'};
+let cur=-1, busy=false, lockUntil=0, hintGone=false;
+
+/* build dot nav */
+const dotsNav=$('#dots');
+slides.forEach((s,i)=>{const b=document.createElement('button');b.setAttribute('aria-label',s.dataset.label);b.innerHTML='<span>'+s.dataset.label+'</span>';b.onclick=()=>go(i);dotsNav.appendChild(b)});
+const dotBtns=$$('button',dotsNav);
+
+/* fallback if GSAP failed to load */
+if(!window.gsap){
+  const show=n=>{slides.forEach((s,i)=>s.style.display=i===n?'block':'none');cur=n;$('#count').textContent=pad(n+1)+' / '+pad(N);dotBtns.forEach((d,i)=>d.classList.toggle('on',i===n))};
+  window.go=show;show(0);
+  const nav=d=>show(Math.max(0,Math.min(N-1,cur+d)));
+  $('#next').onclick=()=>nav(1);$('#prev').onclick=()=>nav(-1);
+  addEventListener('keydown',e=>{if(['ArrowRight','ArrowDown',' '].includes(e.key))nav(1);if(['ArrowLeft','ArrowUp'].includes(e.key))nav(-1)});
+  return;
+}
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)gsap.globalTimeline.timeScale(6);
+
+/* split headlines into masked characters */
+$$('[data-split]').forEach(el=>{
+  const t=el.textContent.trim();el.setAttribute('aria-label',t);el.textContent='';
+  t.split(' ').forEach((word,i,a)=>{
+    const w=document.createElement('span');w.className='w';w.setAttribute('aria-hidden','true');
+    [...word].forEach(ch=>{const c=document.createElement('span');c.className='c';c.textContent=ch;w.appendChild(c)});
+    el.appendChild(w);if(i<a.length-1)el.appendChild(document.createTextNode(' '));
+  });
+});
+
+/* ---------- dot field (slide 1): most dots stay together, one stays alone ---------- */
+const cv=$('#field'),g=cv.getContext('2d');
+let W,H,D,dots=[],lone,field={appear:0},mouse={x:-9999,y:-9999},raf=0,running=false;
+function build(){
+  D=Math.min(devicePixelRatio||1,2);W=cv.width=innerWidth*D;H=cv.height=innerHeight*D;
+  const nar=innerWidth<860,ox=W*(nar?.5:.72),oy=H*(nar?.3:.42),R=Math.min(W,H)*(nar?.2:.26);
+  dots=Array.from({length:72},(_,i)=>{const a=Math.random()*6.283,r=Math.sqrt(Math.random())*R,hx=ox+Math.cos(a)*r,hy=oy+Math.sin(a)*r;
+    return{hx,hy,x:hx+(Math.random()-.5)*W*.5,y:hy+(Math.random()-.5)*H*.5,vx:0,vy:0,r:(4+Math.random()*7)*D,ph:Math.random()*6.28,d:i/72}});
+  lone={hx:W*(nar?.78:.9),hy:H*(nar?.62:.8),x:W*(nar?.78:.9),y:H*(nar?.62:.8),vx:0,vy:0,r:13*D};
+}
+addEventListener('pointermove',e=>{mouse.x=e.clientX*D;mouse.y=e.clientY*D});
+const clamp01=v=>Math.max(0,Math.min(1,v));
+function step(p,t,rad,force,spring){
+  const tx=p.hx+Math.cos(t*.0006+(p.ph||0))*8*D,ty=p.hy+Math.sin(t*.0008+(p.ph||0))*8*D;
+  p.vx+=(tx-p.x)*spring;p.vy+=(ty-p.y)*spring;
+  const dx=p.x-mouse.x,dy=p.y-mouse.y,d=Math.hypot(dx,dy),R=rad*D;
+  if(d<R&&d>0){const f=(1-d/R)*force;p.vx+=dx/d*f;p.vy+=dy/d*f}
+  p.vx*=.89;p.vy*=.89;p.x+=p.vx;p.y+=p.vy;
+}
+function tick(t){
+  if(!running)return;raf=requestAnimationFrame(tick);
+  g.clearRect(0,0,W,H);const k=field.appear;
+  dots.forEach(p=>step(p,t,150,1.7,.012));
+  g.lineWidth=D;
+  for(let i=0;i<dots.length;i++)for(let j=i+1;j<dots.length;j++){
+    const a=dots[i],b=dots[j],d=Math.hypot(a.x-b.x,a.y-b.y),m=95*D;
+    if(d<m){g.strokeStyle='rgba(246,245,255,'+((1-d/m)*.28*k)+')';g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()}
+  }
+  g.fillStyle='rgba(246,245,255,.92)';
+  dots.forEach(p=>{const s=clamp01(k*1.6-p.d*.6);if(s<=0)return;g.beginPath();g.arc(p.x,p.y,p.r*s,0,6.283);g.fill()});
+  step(lone,t,280,3.2,.006);
+  const s=clamp01((k-.75)/.25);
+  if(s>0){
+    g.save();g.shadowColor='#FFC21A';g.shadowBlur=36*D;g.fillStyle='#FFC21A';
+    g.beginPath();g.arc(lone.x,lone.y,lone.r*s,0,6.283);g.fill();g.restore();
+    const pr=(t%2600)/2600;g.strokeStyle='rgba(255,194,26,'+((1-pr)*.6*s)+')';g.lineWidth=2*D;
+    g.beginPath();g.arc(lone.x,lone.y,lone.r*(1+pr*3.2),0,6.283);g.stroke();
+  }
+}
+function startField(){build();field.appear=0;gsap.to(field,{appear:1,duration:3.2,ease:'power2.out',delay:.4});if(!running){running=true;raf=requestAnimationFrame(tick)}}
+function stopField(){running=false;cancelAnimationFrame(raf)}
+addEventListener('resize',()=>{if(running)build()});
+
+/* ---------- per-slide choreography ---------- */
+function prep(s){
+  gsap.set($$('.c',s),{yPercent:125,rotate:8});
+  gsap.set($$('[data-in]',s),{opacity:0,y:60,rotationX:-14});
+  gsap.set($$('[data-line]',s),{scaleX:0});
+  gsap.set($$('[data-pop]',s),{scale:0});
+  gsap.set($$('[data-fill]',s),{scaleX:0});
+  gsap.set($$('[data-ring]',s),{strokeDashoffset:100});
+  if(s.dataset.hook==='join'){gsap.set('#gold',{x:230,y:150,scale:0,opacity:0,transformOrigin:'50% 50%'});gsap.set('#join .rd',{scale:0,y:0,transformOrigin:'50% 50%'});gsap.set('#gl0',{opacity:0});gsap.set('#gl1',{opacity:0});gsap.set('#halo',{opacity:0,scale:1,transformOrigin:'50% 50%'})}
+}
+let joinTl=null;
+function enter(s,i){
+  const tl=gsap.timeline({defaults:{ease:'power4.out'}});
+  tl.to($$('.c',s),{yPercent:0,rotate:0,duration:1.25,stagger:{each:.035,from:'start'}},0)
+    .to($$('[data-in]',s),{opacity:1,y:0,rotationX:0,transformPerspective:900,transformOrigin:'50% 100%',duration:1.3,stagger:.1},.25)
+    .to($$('[data-line]',s),{scaleX:1,duration:1.5,ease:'expo.out',stagger:.1},.3);
+  $$('[data-count]',s).forEach((el,n)=>{const o={v:0},to=+el.dataset.count;
+    tl.to(o,{v:to,duration:1.6+n*.4,ease:'power3.out',onUpdate:()=>el.textContent=Math.round(o.v)+(el.dataset.suffix||'')},.5)});
+  $$('[data-fill]',s).forEach(el=>tl.to(el,{scaleX:+el.dataset.fill,duration:2.4,ease:'power3.inOut'},.8));
+  $$('[data-ring]',s).forEach(el=>tl.to(el,{strokeDashoffset:100-(+el.dataset.ring),duration:2.2,ease:'power3.inOut'},.7));
+  const pops=$$('[data-pop]',s);
+  if(pops.length){
+    tl.to(pops,{scale:1,duration:1,ease:'back.out(2.2)',stagger:.14},.9)
+      .fromTo(pops[2],{scale:1},{scale:1.28,duration:.9,ease:'elastic.out(1,.4)',yoyo:true,repeat:1,transformOrigin:'50% 50%'},1.9);
+  }
+  if(i===0)startField();
+  if(s.dataset.hook==='join'){
+    if(joinTl)joinTl.kill();
+    const j=gsap.timeline();joinTl=j;
+    j.to('#join .rd',{scale:1,duration:.9,ease:'back.out(2)',stagger:.08},.3)
+     .to('#gl0',{opacity:1,duration:1},.8)
+     .to('#gold',{scale:1,opacity:1,duration:.8,ease:'power3.out'},1)
+     .to('#gold',{x:0,y:0,duration:3.2,ease:'power3.inOut'},1.8)
+     .to('#join .rd:nth-of-type(7),#join .rd:nth-of-type(1)',{scale:1.35,duration:.5,yoyo:true,repeat:1,ease:'power2.out'},4.6)
+     .to('#gl1',{opacity:1,duration:.8},4.8)
+     .fromTo('#halo',{opacity:.9,scale:1},{opacity:0,scale:4.5,duration:1.6,ease:'power3.out'},4.8)
+     .add(()=>{gsap.to('#join .rd',{y:'+=7',duration:2.2,ease:'sine.inOut',yoyo:true,repeat:-1,stagger:.25})},5.2);
+  }
+}
+
+/* ---------- cinematic transition ---------- */
+function go(n){
+  if(busy||n===cur||n<0||n>=N)return;busy=true;
+  const dir=cur<0?1:(n>cur?1:-1),out=slides[cur],inn=slides[n],prev=cur;cur=n;
+  const theme=[...inn.classList].find(c=>c.startsWith('t-'));
+  $('#ui').style.setProperty('--uifg',themeFg[theme]);
+  gsap.to('#bar',{scaleX:(n+1)/N,duration:1.2,ease:'expo.inOut'});
+  dotBtns.forEach((d,i)=>d.classList.toggle('on',i===n));
+  const c=$('#count');
+  gsap.fromTo(c,{yPercent:dir*100,opacity:0},{yPercent:0,opacity:1,duration:.9,ease:'power4.out',onStart:()=>c.textContent=pad(n+1)+' / '+pad(N)});
+  $('#notesText').textContent=inn.dataset.notes;
+  if(notesOpen)gsap.fromTo('#notes',{opacity:.2},{opacity:1,duration:.8});
+  prep(inn);
+  if(!out){
+    gsap.set(inn,{display:'block',zIndex:2});enter(inn,n);busy=false;return;
+  }
+  const inner=$('.inner',inn);
+  gsap.set(inn,{display:'block',zIndex:2,clipPath:dir>0?'inset(100% 0% 0% 0%)':'inset(0% 0% 100% 0%)'});
+  gsap.set(out,{zIndex:1});
+  gsap.set(inner,{yPercent:dir*16,scale:1.07});
+  const tl=gsap.timeline({onComplete(){
+    out.style.display='none';gsap.set(out,{clearProps:'all'});gsap.set($('.inner',out),{clearProps:'all'});
+    gsap.set(inn,{clearProps:'clipPath'});
+    if(prev===0)stopField();
+    if(out.dataset.hook==='join'&&joinTl){joinTl.kill();gsap.killTweensOf('#join .rd')}
+    busy=false;lockUntil=performance.now()+250;
+  }});
+  tl.to(inn,{clipPath:'inset(0% 0% 0% 0%)',duration:1.25,ease:'expo.inOut'},0)
+    .to(inner,{yPercent:0,scale:1,duration:1.5,ease:'expo.inOut'},0)
+    .to(out,{transformPerspective:1400,scale:.88,rotationX:dir*-9,yPercent:dir*-14,filter:'brightness(.4)',duration:1.25,ease:'expo.inOut'},0)
+    .add(()=>enter(inn,n),.6);
+  if(!hintGone){hintGone=true;gsap.to('#hint',{opacity:0,y:10,duration:.6})}
+}
+window.go=go;
+
+/* ---------- navigation ---------- */
+const next=()=>go(cur+1),prevS=()=>go(cur-1);
+$('#next').onclick=next;$('#prev').onclick=prevS;
+addEventListener('keydown',e=>{
+  if(e.target.closest&&e.target.closest('button')&&[' ','Enter'].includes(e.key))return;
+  if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next()}
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();prevS()}
+  else if(e.key==='Home')go(0);else if(e.key==='End')go(N-1);
+  else if(e.key==='n'||e.key==='N')toggleNotes();
+});
+addEventListener('wheel',e=>{
+  if(busy||performance.now()<lockUntil)return;
+  const sc=e.target.closest&&e.target.closest('.inner');
+  if(sc&&sc.scrollHeight>sc.clientHeight+4){ // let tall mobile slides scroll first
+    const atEnd=sc.scrollTop+sc.clientHeight>=sc.scrollHeight-2,atTop=sc.scrollTop<=0;
+    if((e.deltaY>0&&!atEnd)||(e.deltaY<0&&!atTop))return;
+  }
+  if(Math.abs(e.deltaY)>18){e.deltaY>0?next():prevS();lockUntil=performance.now()+1600}
+},{passive:true});
+let ty=null;
+addEventListener('touchstart',e=>ty=e.touches[0].clientY,{passive:true});
+addEventListener('touchend',e=>{if(ty===null)return;const d=ty-e.changedTouches[0].clientY;ty=null;
+  const sc=e.target.closest&&e.target.closest('.inner');
+  if(sc&&sc.scrollHeight>sc.clientHeight+4){const atEnd=sc.scrollTop+sc.clientHeight>=sc.scrollHeight-2,atTop=sc.scrollTop<=0;if((d>0&&!atEnd)||(d<0&&!atTop))return}
+  if(Math.abs(d)>50)d>0?next():prevS()},{passive:true});
+
+/* ---------- prevention tabs ---------- */
+const tabs=$$('.tab'),panes=$$('.pane');let tabCur=0;
+tabs.forEach(t=>t.addEventListener('click',()=>{
+  const n=+t.dataset.tab;if(n===tabCur)return;
+  const oldP=panes[tabCur],newP=panes[n];tabCur=n;
+  tabs.forEach((b,i)=>b.setAttribute('aria-selected',i===n));
+  gsap.to(oldP.children,{opacity:0,y:-24,duration:.3,stagger:.04,ease:'power2.in',onComplete(){
+    oldP.classList.remove('on');newP.classList.add('on');
+    gsap.fromTo(newP.children,{opacity:0,y:50,rotationX:-14,transformPerspective:900},{opacity:1,y:0,rotationX:0,duration:1,stagger:.09,ease:'power4.out',clearProps:'opacity'});
+    gsap.set(oldP.children,{clearProps:'opacity,y'});
+  }});
+}));
+
+/* ---------- notes ---------- */
+let notesOpen=false;
+function toggleNotes(){notesOpen=!notesOpen;$('#notesBtn').setAttribute('aria-pressed',notesOpen);
+  gsap.to('#notes',{opacity:notesOpen?1:0,y:notesOpen?0:20,duration:.6,ease:'power4.out'})}
+$('#notesBtn').onclick=toggleNotes;
+
+/* ---------- 3D tilt + spotlight + magnetic ---------- */
+$$('[data-tilt]').forEach(el=>{
+  const rx=gsap.quickTo(el,'rotationX',{duration:.7,ease:'power3.out'}),ry=gsap.quickTo(el,'rotationY',{duration:.7,ease:'power3.out'});
+  el.addEventListener('pointermove',e=>{
+    const r=el.getBoundingClientRect(),px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;
+    gsap.set(el,{transformPerspective:900});ry((px-.5)*14);rx(-(py-.5)*14);
+    el.style.setProperty('--mx',px*100+'%');el.style.setProperty('--my',py*100+'%');
+  });
+  el.addEventListener('pointerleave',()=>{rx(0);ry(0)});
+});
+$$('[data-magnet]').forEach(el=>{
+  const mx=gsap.quickTo(el,'x',{duration:.6,ease:'elastic.out(1,.5)'}),my=gsap.quickTo(el,'y',{duration:.6,ease:'elastic.out(1,.5)'});
+  el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();mx((e.clientX-r.left-r.width/2)*.35);my((e.clientY-r.top-r.height/2)*.35)});
+  el.addEventListener('pointerleave',()=>{mx(0);my(0)});
+});
+
+/* ---------- start ---------- */
+gsap.set('#notes',{opacity:0});
+gsap.from('#hint',{opacity:0,y:14,duration:1,delay:2.4,ease:'power3.out'});
+const boot=()=>go(0);
+if(document.fonts&&document.fonts.ready){Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1200))]).then(boot)}else boot();
+})();
+</script>
+</body>
+</html>
